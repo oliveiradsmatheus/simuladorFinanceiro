@@ -54,9 +54,4 @@ public class Parcela {
     public void setSaldo(double saldo) {
         this.saldo = saldo;
     }
-
-    @Override
-    public String toString() {
-        return String.format("%2d | %10.2f | %10.2f | %10.2f | %10.2f", num, valor, juros, amort, saldo);
-    }
 }

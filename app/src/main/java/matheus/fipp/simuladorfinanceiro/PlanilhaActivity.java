@@ -21,9 +21,10 @@ import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class PlanilhaActivity extends AppCompatActivity {
-    private TextView tvJurosPlanilha, tvValor;
+    private TextView tvJurosPlanilha, tvValor, tvJurosTotal;
     private ListView listView;
     private double parcela, valor, juros;
     private int prazo;
@@ -41,18 +42,22 @@ public class PlanilhaActivity extends AppCompatActivity {
 
         tvValor = findViewById(R.id.tvValor);
         tvJurosPlanilha = findViewById(R.id.tvJurosPlanilha);
+        tvJurosTotal = findViewById(R.id.tvJurosTotal);
         listView = findViewById(R.id.listView);
 
         valor = getIntent().getDoubleExtra("valor",0);
         juros = getIntent().getDoubleExtra("juros",0);
         prazo = getIntent().getIntExtra("prazo",0);
-        tvValor.setText("" +  valor);
-        tvJurosPlanilha.setText("" + juros);
+        tvValor.setText(String.format(Locale.getDefault(), "%.2f", valor));
+        tvJurosPlanilha.setText(String.format(Locale.getDefault(), "%.2f", juros));
 
         parcela = Price.calcParcela(valor, juros, prazo);
 
+        View footerView = getLayoutInflater().inflate(R.layout.footer_layout, listView, false);
+        this.tvJurosTotal = footerView.findViewById(R.id.tvJurosTotal);
+        listView.addFooterView(footerView);
+
         gerarPlanilhaPrice();
-        //gerarPlanilhaSacre();
 
         // gerando evento para o List View
         listView.addHeaderView(getLayoutInflater().inflate(R.layout.header_layout, listView, false));
@@ -60,17 +65,11 @@ public class PlanilhaActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long id) {
                 Parcela p = (Parcela)adapterView.getItemAtPosition(i);
-                /*Toast.makeText(PlanilhaActivity.this,
-                        "Valor dos juros: R$ " +
-                        String.format("%.2f", p.getJuros()) +
-                        "\nValor a deduzir R$ " +
-                        String.format("%.2f",p.getAmort()),
-                        Toast.LENGTH_LONG).show();*/
                 Snackbar snack = Snackbar.make(view,
                         "Valor dos juros: R$ " +
-                                String.format("%.2f", p.getJuros()) +
+                                String.format(Locale.getDefault(), "%.2f", p.getJuros()) +
                                 "\nValor a deduzir R$ " +
-                                String.format("%.2f",p.getAmort()),
+                                String.format(Locale.getDefault(), "%.2f",p.getAmort()),
                         Snackbar.LENGTH_LONG);
                 snack.show();
             }
@@ -98,29 +97,53 @@ public class PlanilhaActivity extends AppCompatActivity {
 
     private void gerarPlanilhaPrice() {
         List<Parcela> parcelaList = new ArrayList<>();
-        double jurosParcela, saldoDevedor = valor;
+        double jurosParcela, saldoDevedor = valor, totalJuros = 0;
 
-        for(int i = 1; i <= prazo; i++) {
+        for(int i = 0; i < prazo; i++) {
             jurosParcela = saldoDevedor * juros / 100;
             saldoDevedor -= parcela - jurosParcela;
-            Parcela p = new Parcela(i, parcela, jurosParcela, parcela - jurosParcela, saldoDevedor);
+            Parcela p = new Parcela(i + 1, parcela, jurosParcela, parcela - jurosParcela, saldoDevedor);
             parcelaList.add(p);
+            totalJuros += jurosParcela;
         }
         ParcelaAdapter parcelaAdapter = new ParcelaAdapter(this, R.layout.item_layout, parcelaList);
         listView.setAdapter(parcelaAdapter);
+
+        if (this.tvJurosTotal != null)
+            this.tvJurosTotal.setText(String.format(Locale.getDefault(), "%.2f", totalJuros));
     }
 
     private void gerarPlanilhaSacre() {
         List<Parcela> parcelaList = new ArrayList<>();
-        double jurosParcela, saldoDevedor = valor;
+        double amortizacao, jurosParcela, saldoDevedor = valor, valorParcela, totalJuros = 0;
 
-        for(int i = 1; i <= prazo; i++) {
-            jurosParcela = saldoDevedor * juros / 100;
-            saldoDevedor -= parcela - jurosParcela;
-            Parcela p = new Parcela(i + 350, parcela + 10, jurosParcela, parcela - jurosParcela, saldoDevedor);
+        amortizacao = saldoDevedor/prazo;
+        jurosParcela = saldoDevedor * juros / 100;
+        valorParcela = amortizacao + jurosParcela;
+        saldoDevedor -= amortizacao;
+        Parcela p = new Parcela(1, valorParcela, jurosParcela, amortizacao, saldoDevedor);
+        parcelaList.add(p);
+        for (int i = 1; i < prazo && saldoDevedor > 0; i ++) {
+            if (i % 12 != 0) {
+                jurosParcela = saldoDevedor * juros / 100;
+                amortizacao = valorParcela - jurosParcela;
+            } else {
+                amortizacao = saldoDevedor/(prazo - i);
+                jurosParcela = saldoDevedor * juros / 100;
+                valorParcela = amortizacao + jurosParcela;
+            }
+            saldoDevedor -= amortizacao;
+            if (saldoDevedor < 0)
+                saldoDevedor = 0;
+            totalJuros += jurosParcela;
+            p = new Parcela(i + 1, valorParcela, jurosParcela, amortizacao, saldoDevedor);
             parcelaList.add(p);
         }
+
         ParcelaAdapter parcelaAdapter = new ParcelaAdapter(this, R.layout.item_layout, parcelaList);
         listView.setAdapter(parcelaAdapter);
+
+        if (this.tvJurosTotal != null)
+            this.tvJurosTotal.setText(String.format(Locale.getDefault(), "%.2f", totalJuros));
     }
 }

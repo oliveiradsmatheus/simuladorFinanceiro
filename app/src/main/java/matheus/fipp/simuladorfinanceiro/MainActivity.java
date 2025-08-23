@@ -1,22 +1,20 @@
 package matheus.fipp.simuladorfinanceiro;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
     private EditText etValor;
@@ -25,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
     private double parcela, valor, juros;
     private int prazo;
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,8 +51,10 @@ public class MainActivity extends AppCompatActivity {
         // O valor recuperado também deve ser jogado na tela (apresentado).
         SharedPreferences sharedPreferences = getSharedPreferences("config", MODE_PRIVATE);
 
+        String texto;
+
         valor = sharedPreferences.getFloat("valor", 5000);
-        etValor.setText(String.format("%.2f", valor));
+        etValor.setText("" + valor);
 
         juros = sharedPreferences.getFloat("juros", 2);
         sbJuros.setProgress((int)(juros*100));
@@ -61,7 +62,7 @@ public class MainActivity extends AppCompatActivity {
 
         prazo = sharedPreferences.getInt("prazo", 12);
         sbPrazo.setProgress(prazo);
-        tvPrazo.setText("" + prazo);
+        tvPrazo.setText(String.format(Locale.getDefault(), "%d", prazo));
 
         calcParcela();
 
@@ -69,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
         sbPrazo.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
-                tvPrazo.setText(String.format("%d", i));
+                tvPrazo.setText(String.format(Locale.getDefault(), "%d", i));
                 calcParcela();
             }
 
@@ -114,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences sharedPreferences = getSharedPreferences("config", MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putFloat("valor", (float) valor);
-        editor.putFloat("juros", (float) juros);
+        editor.putFloat("juros", 5f);
         editor.putInt("prazo", prazo);
         editor.commit();
     }
@@ -138,6 +139,6 @@ public class MainActivity extends AppCompatActivity {
             parcela = Price.calcParcela(valor, juros, prazo);
         else
             parcela = 0;
-        tvParcela.setText(String.format("R$ %.2f", parcela));
+        tvParcela.setText(String.format(Locale.getDefault(), "R$ %.2f", parcela));
     }
 }

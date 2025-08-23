@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 public class ParcelaAdapter extends ArrayAdapter<Parcela> {
     private int resource;
@@ -29,11 +30,11 @@ public class ParcelaAdapter extends ArrayAdapter<Parcela> {
         }
         TextView tvIdLayout = convertView.findViewById(R.id.tvVazio);
         TextView tvParcelaLayout = convertView.findViewById(R.id.tvParcelaTexto);
-        TextView tvSaldoLayout = convertView.findViewById(R.id.tvSaldoTexto);
+        TextView tvSaldoLayout = convertView.findViewById(R.id.tvJurosTotal);
 
-        tvIdLayout.setText(String.format("%d", getItem(position).getNum()));
-        tvParcelaLayout.setText(String.format("%.2f", getItem(position).getValor()));
-        tvSaldoLayout.setText(String.format("%.2f", getItem(position).getSaldo()));
+        tvIdLayout.setText(String.format(Locale.getDefault(), "%d", getItem(position).getNum()));
+        tvParcelaLayout.setText(String.format(Locale.getDefault(), "%.2f", getItem(position).getValor()));
+        tvSaldoLayout.setText(String.format(Locale.getDefault(), "%.2f", getItem(position).getSaldo()));
 
         return convertView;
     }
