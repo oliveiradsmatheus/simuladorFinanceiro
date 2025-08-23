@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -39,6 +41,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        Window janela = this.getWindow();
+        janela.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+
         // Binding com os componentes da interface
         etValor = findViewById(R.id.etValor);
         sbPrazo = findViewById(R.id.sbPrazo);
@@ -58,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
 
         juros = sharedPreferences.getFloat("juros", 2);
         sbJuros.setProgress((int)(juros*100));
-        tvJuros.setText(String.format("%.2f", juros));
+        tvJuros.setText(String.format(Locale.getDefault(), "%.2f", juros));
 
         prazo = sharedPreferences.getInt("prazo", 12);
         sbPrazo.setProgress(prazo);

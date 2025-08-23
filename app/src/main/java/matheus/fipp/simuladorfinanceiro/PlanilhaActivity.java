@@ -5,7 +5,8 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,9 +41,11 @@ public class PlanilhaActivity extends AppCompatActivity {
             return insets;
         });
 
+        Window janela = this.getWindow();
+        janela.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+
         tvValor = findViewById(R.id.tvValor);
         tvJurosPlanilha = findViewById(R.id.tvJurosPlanilha);
-        tvJurosTotal = findViewById(R.id.tvJurosTotal);
         listView = findViewById(R.id.listView);
 
         valor = getIntent().getDoubleExtra("valor",0);
@@ -54,25 +57,23 @@ public class PlanilhaActivity extends AppCompatActivity {
         parcela = Price.calcParcela(valor, juros, prazo);
 
         View footerView = getLayoutInflater().inflate(R.layout.footer_layout, listView, false);
-        this.tvJurosTotal = footerView.findViewById(R.id.tvJurosTotal);
+        tvJurosTotal = footerView.findViewById(R.id.tvJurosTotal);
         listView.addFooterView(footerView);
 
         gerarPlanilhaPrice();
 
         // gerando evento para o List View
         listView.addHeaderView(getLayoutInflater().inflate(R.layout.header_layout, listView, false));
-        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() { // clique normal
-            @Override
-            public void onItemClick(AdapterView<?> adapterView, View view, int i, long id) {
-                Parcela p = (Parcela)adapterView.getItemAtPosition(i);
-                Snackbar snack = Snackbar.make(view,
-                        "Valor dos juros: R$ " +
-                                String.format(Locale.getDefault(), "%.2f", p.getJuros()) +
-                                "\nValor a deduzir R$ " +
-                                String.format(Locale.getDefault(), "%.2f",p.getAmort()),
-                        Snackbar.LENGTH_LONG);
-                snack.show();
-            }
+        // clique normal
+        listView.setOnItemClickListener((adapterView, view, i, id) -> {
+            Parcela p = (Parcela)adapterView.getItemAtPosition(i);
+            Snackbar snack = Snackbar.make(view,
+                    "Valor dos juros: R$ " +
+                            String.format(Locale.getDefault(), "%.2f", p.getJuros()) +
+                            "\nValor a deduzir R$ " +
+                            String.format(Locale.getDefault(), "%.2f",p.getAmort()),
+                    Snackbar.LENGTH_LONG);
+            snack.show();
         });
     }
 
@@ -86,10 +87,10 @@ public class PlanilhaActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.it_sacre) {
-            Toast.makeText(this, "SACRE", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Alterado para o método SACRE", Toast.LENGTH_LONG).show();
             gerarPlanilhaSacre();
         } else             if (item.getItemId() == R.id.it_price) {
-            Toast.makeText(this, "PRICE", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Alterado para o método PRICE", Toast.LENGTH_LONG).show();
             gerarPlanilhaPrice();
         }
         return super.onOptionsItemSelected(item);
@@ -124,7 +125,7 @@ public class PlanilhaActivity extends AppCompatActivity {
         Parcela p = new Parcela(1, valorParcela, jurosParcela, amortizacao, saldoDevedor);
         parcelaList.add(p);
         for (int i = 1; i < prazo && saldoDevedor > 0; i ++) {
-            if (i % 12 != 0) {
+            if (i % 3 != 0) {
                 jurosParcela = saldoDevedor * juros / 100;
                 amortizacao = valorParcela - jurosParcela;
             } else {
@@ -135,6 +136,11 @@ public class PlanilhaActivity extends AppCompatActivity {
             saldoDevedor -= amortizacao;
             if (saldoDevedor < 0)
                 saldoDevedor = 0;
+            if (saldoDevedor < valorParcela) {
+                jurosParcela = saldoDevedor * juros / 100;
+                valorParcela = saldoDevedor + jurosParcela;
+                saldoDevedor = 0;
+            }
             totalJuros += jurosParcela;
             p = new Parcela(i + 1, valorParcela, jurosParcela, amortizacao, saldoDevedor);
             parcelaList.add(p);

@@ -1,7 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.SimuladorFinanceiro" parent="Theme.Material3.DayNight">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <style name="Base.Theme.SimuladorFinanceiro" parent="Theme.AppCompat">
+        <item name="android:colorBackground">@color/fundo</item>
+        <item name="color">@color/fundo</item>
+        <item name="colorPrimary">@color/fundo</item>
+        <item name="android:colorForeground">@color/fundo</item>
+        <item name="android:textColorPrimary">@color/texto_claro</item>
     </style>
 </resources>

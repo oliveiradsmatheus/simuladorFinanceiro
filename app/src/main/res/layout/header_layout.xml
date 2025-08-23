@@ -4,15 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="60dp"
-    android:background="#BA68C8">
+    android:background="@color/fundo">
 
     <TextView
         android:id="@+id/tvVazio"
         android:layout_width="32dp"
         android:layout_height="wrap_content"
+        android:layout_marginLeft="70dp"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="Nº"
         android:textAlignment="center"
-        android:textColor="#FBE9E7"
+        android:textColor="@color/texto_claro"
         android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -25,9 +27,10 @@
         android:id="@+id/tvParcelaTexto"
         android:layout_width="150dp"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="Parcela"
         android:textAlignment="center"
-        android:textColor="#FBE9E7"
+        android:textColor="@color/texto_claro"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -39,11 +42,13 @@
 
     <TextView
         android:id="@+id/tvJurosTotal"
-        android:layout_width="150dp"
+        android:layout_width="170dp"
         android:layout_height="wrap_content"
+        android:layout_marginRight="30dp"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="Saldo devedor"
         android:textAlignment="center"
-        android:textColor="#FBE9E7"
+        android:textColor="@color/texto_claro"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"

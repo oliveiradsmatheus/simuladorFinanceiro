@@ -4,15 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="60dp"
-    android:background="#BA68C8">
+    android:background="@color/fundo">
 
     <TextView
         android:id="@+id/tvJurosTotal"
         android:layout_width="150dp"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="0.00"
         android:textAlignment="center"
-        android:textColor="#FBE9E7"
+        android:textColor="@color/texto_claro"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -23,11 +24,12 @@
 
     <TextView
         android:id="@+id/tvParcelaTexto"
-        android:layout_width="210dp"
+        android:layout_width="250dp"
         android:layout_height="wrap_content"
-        android:text="Total de Juros (R$)"
+        android:fontFamily="@font/jetbrains_mono"
+        android:text="Total de Juros"
         android:textAlignment="center"
-        android:textColor="#FBE9E7"
+        android:textColor="@color/texto_claro"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
